@@ -28,12 +28,12 @@ jobs:
       PAGES_ENABLEMENT_ENABLED: ${{ secrets.PAGES_ENABLEMENT_TOKEN != '' }}
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # If Pages is already enabled, the built-in GITHUB_TOKEN is sufficient. If not, set Settings > Pages > Build and deployment > Source to GitHub Actions, or add PAGES_ENABLEMENT_TOKEN below.
       - name: Configure existing GitHub Pages site
         if: env.PAGES_ENABLEMENT_ENABLED != 'true'
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       # Creating a Pages site needs a non-GITHUB_TOKEN credential. Add a
       # repository secret named PAGES_ENABLEMENT_TOKEN with a fine-grained PAT
@@ -41,7 +41,7 @@ jobs:
       # and Pages write access. This lets the first run enable Pages.
       - name: Enable GitHub Pages on first deployment
         if: env.PAGES_ENABLEMENT_ENABLED == 'true'
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
         env:
           PAGES_ENABLEMENT_TOKEN: ${{ secrets.PAGES_ENABLEMENT_TOKEN }}
         with:
@@ -65,4 +65,5 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
 

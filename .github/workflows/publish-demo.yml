@@ -24,12 +24,29 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    env:
+      PAGES_ENABLEMENT_ENABLED: ${{ secrets.PAGES_ENABLEMENT_TOKEN != '' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Configure GitHub Pages
+      # If Pages is already enabled, the built-in GITHUB_TOKEN is sufficient. If not, set Settings > Pages > Build and deployment > Source to GitHub Actions, or add PAGES_ENABLEMENT_TOKEN below.
+      - name: Configure existing GitHub Pages site
+        if: env.PAGES_ENABLEMENT_ENABLED != 'true'
         uses: actions/configure-pages@v5
+
+      # Creating a Pages site needs a non-GITHUB_TOKEN credential. Add a
+      # repository secret named PAGES_ENABLEMENT_TOKEN with a fine-grained PAT
+      # that has Pages write access, or a GitHub App token with administration
+      # and Pages write access. This lets the first run enable Pages.
+      - name: Enable GitHub Pages on first deployment
+        if: env.PAGES_ENABLEMENT_ENABLED == 'true'
+        uses: actions/configure-pages@v5
+        env:
+          PAGES_ENABLEMENT_TOKEN: ${{ secrets.PAGES_ENABLEMENT_TOKEN }}
+        with:
+          enablement: true
+          token: ${{ secrets.PAGES_ENABLEMENT_TOKEN }}
 
       - name: Prepare static site
         shell: bash
@@ -48,3 +65,4 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
